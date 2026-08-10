@@ -1,0 +1,107 @@
+services:
+
+  product-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: product
+      POSTGRES_USER: product
+      POSTGRES_PASSWORD: product
+    ports:
+      - "5441:5432"
+    volumes:
+      - product_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U product"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  order-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: order
+      POSTGRES_USER: order
+      POSTGRES_PASSWORD: order
+    ports:
+      - "5442:5432"
+    volumes:
+      - order_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U order"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  product-service:
+    build: ./product-service
+    environment:
+      DB_URL: jdbc:postgresql://product-db:5432/product
+      DB_USER: product
+      DB_PASSWORD: product
+      # No hay Flyway/Liquibase en el alcance de este proyecto (ver
+      # docs/07-infraestructura/docker.md): se fuerza "update" acá para que
+      # el esquema se cree solo al levantar el compose. En un prod real con
+      # herramienta de migraciones, esto se saca y queda "validate".
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: update
+    depends_on:
+      product-db:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+
+  order-service:
+    build: ./order-service
+    environment:
+      DB_URL: jdbc:postgresql://order-db:5432/order
+      DB_USER: order
+      DB_PASSWORD: order
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      PRODUCT_SERVICE_URL: http://product-service:8081
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: update
+    depends_on:
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    ports:
+      - "8082:8082"
+
+  notification-service:
+    build: ./notification-service
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8083:8083"
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:8081
+      ORDER_SERVICE_URL: http://order-service:8082
+    depends_on:
+      - product-service
+      - order-service
+    ports:
+      - "8080:8080"
+
+volumes:
+  product_db_data:
+  order_db_data:
