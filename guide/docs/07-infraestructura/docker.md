@@ -2,11 +2,11 @@
 
 ## El problema
 
-Este ecosistema son 4 procesos Java + 2 Postgres + RabbitMQ = 7 piezas que tienen que correr al mismo tiempo, en la misma red, resolviéndose por nombre entre sí. Levantar eso a mano (7 terminales, configurando puertos y variables una por una) es tedioso y no reproducible entre máquinas.
+Este ecosistema son 3 procesos Java + Nginx + 2 Postgres + RabbitMQ = 7 piezas que tienen que correr al mismo tiempo, en la misma red, resolviéndose por nombre entre sí. Levantar eso a mano (7 terminales, configurando puertos y variables una por una) es tedioso y no reproducible entre máquinas.
 
 ## Qué resuelve Docker
 
-Empaqueta cada servicio con **todo lo que necesita para correr** (JRE incluido) en una imagen — "funciona en mi máquina" deja de depender de qué versión de Java tiene instalada esa máquina.
+Empaqueta cada servicio con **todo lo que necesita para correr** (JRE incluido) en una imagen — "funciona en mi máquina" deja de depender de qué versión de Java tiene instalada esa máquina. Nginx no necesita build propio: se usa la imagen oficial `nginx:1.27-alpine` tal cual, montando [`nginx/nginx.conf`](../../nginx/nginx.conf) como configuración.
 
 ## Qué resuelve Docker Compose
 
@@ -47,7 +47,7 @@ Un ejecutable nativo arranca en milisegundos y usa menos memoria — importante 
 ## Comandos
 
 ```bash
-docker compose build       # construye las 4 imágenes
+docker compose build       # construye las 3 imágenes propias (nginx usa la oficial, sin build)
 docker compose up -d       # levanta todo en segundo plano
 docker compose ps          # ver estado/healthchecks
 docker compose logs -f order-service   # seguir logs de un servicio
@@ -58,7 +58,7 @@ docker compose down        # bajar todo (agregar -v para borrar también los vol
 
 | Servicio | Puerto |
 |---|---|
-| api-gateway | 8080 |
+| nginx (gateway) | 8080 |
 | product-service | 8081 |
 | order-service | 8082 |
 | notification-service | 8083 |

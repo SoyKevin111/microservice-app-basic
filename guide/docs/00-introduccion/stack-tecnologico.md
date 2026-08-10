@@ -32,7 +32,7 @@ Listado completo de tecnologías, dependencias y versiones usadas en el proyecto
 - `quarkus-messaging-rabbitmq` — consumidor de eventos (`@Incoming`).
 
 ### API Gateway
-- `quarkus-rest-client-jackson` — proxy hacia Product Service y Order Service.
+- **Nginx** (`nginx:1.27-alpine`) como reverse proxy externo, no un microservicio Quarkus. Ver [`adr-004-migracion-a-nginx.md`](../08-decisiones/adr-004-migracion-a-nginx.md). Configuración en [`nginx/nginx.conf`](../../nginx/nginx.conf).
 
 ## Librerías no-Quarkus
 

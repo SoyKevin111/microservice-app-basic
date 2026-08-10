@@ -20,6 +20,8 @@ Referencia de inspiración: se revisó el proyecto `EP-JAVA-SASF-002` (Quarkus 3
 | Observabilidad | Logging / Correlation ID / Health Checks / Métricas / Distributed Tracing | **Logging estructurado + Correlation ID + Health Checks** como base obligatoria. Métricas (Micrometer/Prometheus) y Distributed Tracing (OpenTelemetry/Jaeger) quedan como etapa posterior opcional | Las tres primeras son baratas de agregar y enseñan directamente cómo depurar un sistema distribuido. Métricas/Tracing suman infraestructura (Grafana, colector) que amerita ser su propia etapa. |
 | Contenedores | Docker+Compose (JVM) / Docker+Compose+Kubernetes desde el inicio | **Docker + Docker Compose, modo JVM**, diseño simple y buena práctica en ambos archivos (Dockerfile y docker-compose.yml) | Enseña containerización y networking entre servicios sin salto operacional. Sin build nativo GraalVM (no aporta concepto de microservicios nuevo, solo tiempo de build). Kubernetes queda como etapa futura explícita, fuera del alcance inicial. |
 
+> **Actualización — API Gateway:** la fila de arriba es la decisión original (Fase 0) y queda como registro histórico. Fue **superada por [ADR-004](../08-decisiones/adr-004-migracion-a-nginx.md)**: el gateway pasó de ser un microservicio Quarkus propio a Nginx como reverse proxy externo. Ver también [`api-gateway.md`](../03-patrones/api-gateway.md).
+
 ## Reglas de sobre-arquitectura (aplican durante todo el proyecto)
 
 - No se introduce una tecnología, patrón o componente solo porque es común en arquitecturas empresariales de microservicios.

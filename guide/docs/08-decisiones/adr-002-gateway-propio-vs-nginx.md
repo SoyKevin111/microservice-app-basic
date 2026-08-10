@@ -1,7 +1,7 @@
 # ADR-002: Gateway propio en Quarkus, con Nginx documentado como alternativa
 
 ## Estado
-Aceptado.
+**Superseded por [ADR-004](adr-004-migracion-a-nginx.md).** El microservicio `api-gateway` fue reemplazado por Nginx. Este documento queda como registro histórico de por qué se empezó con un gateway propio.
 
 ## Contexto
 Se necesita un punto de entrada único para el ecosistema (ver [`api-gateway.md`](../03-patrones/api-gateway.md)). Las opciones típicas son un gateway externo (Nginx, Kong, Traefik) o un servicio propio.

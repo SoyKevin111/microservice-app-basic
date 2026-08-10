@@ -2,7 +2,7 @@
 
 ## La decisión
 
-Cada microservicio (menos api-gateway y notification-service, que son más chicos) sigue el mismo patrón interno de capas:
+Cada microservicio (menos notification-service, que es más chico) sigue el mismo patrón interno de capas. El gateway (nginx) no es un microservicio Quarkus, así que no aplica acá — ver [`api-gateway.md`](../03-patrones/api-gateway.md).
 
 ```
 resource/   → JAX-RS: recibe HTTP, valida entrada, delega, arma la respuesta
